@@ -1,8 +1,9 @@
+using Application.DTOs.User;
+using Domain.Entities; // Sizin StudentExamReport-un yerləşdiyi yer
+using Domain.Models.View;
 using Microsoft.AspNetCore.OData;
 using Microsoft.OData.Edm;
 using Microsoft.OData.ModelBuilder;
-using Domain.Models.View;
-using Domain.Entities; // Sizin StudentExamReport-un yerləşdiyi yer
                        // Digər Vw... modellərinizin using-ləri bura əlavə olunmalıdır
 
 namespace tapsiriq1.Extensions
@@ -30,9 +31,10 @@ namespace tapsiriq1.Extensions
 
 			builder.Action("GetStudentExamReports").ReturnsCollection<StudentExamReport>();
 			builder.Action("GetProductWithCategory").ReturnsCollection<ProductWithCategoryView>();
+            builder.Action("GetUsers").ReturnsCollection<UserListDto>();
 
-			
-			return builder.GetEdmModel();
+
+            return builder.GetEdmModel();
 		}
 	}
 }

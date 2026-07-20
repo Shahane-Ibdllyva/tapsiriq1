@@ -45,8 +45,6 @@ namespace tapsiriq1.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromForm] UpdateUserDto dto) // Şəkil üçün [FromForm] əlavə olundu
         {
-            dto.UserId = id;
-
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             int currentUserId = userIdClaim != null ? int.Parse(userIdClaim) : 1;
 

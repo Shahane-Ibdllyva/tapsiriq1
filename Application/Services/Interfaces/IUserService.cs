@@ -7,7 +7,8 @@ namespace Application.Services.Interfaces
     public interface IUserService
     {
         Task<IEnumerable<UserListDto>> GetAllUsersAsync();
-        Task<UserListDto?> GetUserByIdAsync(int id);
+        IQueryable<UserListDto> GetUsersQueryable();
+        Task<UpdateUserDto?> GetUserByIdAsync(int id);
         Task CreateUserAsync(CreateUserDto dto,int currentUserId);
         Task UpdateUserAsync(UpdateUserDto dto, int currentUserId); 
         Task DeleteUserAsync(int id);

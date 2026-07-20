@@ -41,6 +41,14 @@ builder.Services.AddControllers()
     })
     .ConfigureOData();
 
+builder.Services.AddCors(options => {
+    options.AddPolicy("AllowAll", builder => {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -93,6 +101,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
+
 var app = builder.Build();
 
 // --- 6. MIDDLEWARE-LƏR ---
@@ -104,9 +113,14 @@ if (app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 
+app.UseStaticFiles(); // wwwroot qovluğunu xaricə (frontend-ə) açır
+
 // OData marşrutlandırmasının ($odata) aktivləşməsi üçün bu mütləq bura əlavə olunmalıdır!
 app.UseRouting();
-app.UseStaticFiles(); // wwwroot qovluğunu xaricə (frontend-ə) açır
+
+
+
+app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

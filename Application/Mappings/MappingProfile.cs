@@ -88,6 +88,7 @@ namespace Application.Mappings
 
             CreateMap<UpdateUserDto, User>()
                 .ForMember(dest => dest.AppFile, opt => opt.Ignore()); // Şəkil əməliyyatı servisdə olacaq
+            CreateMap<User, UpdateUserDto>();
 
             // User-dən UserListDto-ya keçəndə şəklin ID-sini təhlükəsiz şəkildə mənimsədirik
             CreateMap<User, UserListDto>()

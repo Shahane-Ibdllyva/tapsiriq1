@@ -12,6 +12,7 @@ namespace Application.Repositories
 
        
         Task<IEnumerable<UserListDto>> GetAllActiveUsersDtoAsync();
+        IQueryable<UserListDto> GetUsersQueryable();
         Task<bool> CheckEmailExistsAsync(string email);
         Task<bool> CheckEmailExistsForUpdateAsync(string email, int excludeUserId);
         /// <summary>

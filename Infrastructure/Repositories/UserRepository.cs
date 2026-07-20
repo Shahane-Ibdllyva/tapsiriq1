@@ -40,11 +40,44 @@ namespace Infrastructure.Repositories
                     FullName = u.FirstName + " " + u.LastName,
                     Email = u.Email,
                     Username = u.Username,
-                    DepartmentId = u.DepartmentId,
-                    OrganizationId = u.OrganizationId,
+                    DepartmentName = u.Department != null
+    ? u.Department.DepartmentName
+    : null,
+
+                    OrganizationName = u.Organization != null
+    ? u.Organization.OrganizationName
+    : null,
                     ImageId = u.AppFile != null ? u.AppFile.Id : null
                 })
                 .ToListAsync();
+        }
+
+        public IQueryable<UserListDto> GetUsersQueryable()
+        {
+            return _context.Users
+                .Where(u => u.Status == EntityStatus.Active)
+                .Select(u => new UserListDto
+                {
+                    UserId = u.UserId,
+
+                    Username = u.Username,
+
+                    FullName = u.FirstName + " " + u.LastName,
+
+                    Email = u.Email,
+
+                    DepartmentName = u.Department != null
+                        ? u.Department.DepartmentName
+                        : null,
+
+                    OrganizationName = u.Organization != null
+                        ? u.Organization.OrganizationName
+                        : null,
+
+                    ImageId = u.AppFile != null
+                        ? u.AppFile.Id
+                        : null
+                });
         }
 
         public async Task<bool> CheckEmailExistsAsync(string email)

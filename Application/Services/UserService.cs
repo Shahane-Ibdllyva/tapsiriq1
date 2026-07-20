@@ -19,7 +19,7 @@ namespace Application.Services
         private readonly IUnitOfWork _unitOfWork;      
         private readonly IMapper _mapper;
         private readonly IValidator<CreateUserDto> _createValidator;
-        private readonly IValidator<UpdateUserDto> _updateValidator;
+        //private readonly IValidator<UpdateUserDto> _updateValidator;
         private readonly IAppFileService _fileService;
         private readonly IEmailService _emailService;
         private readonly IEmailTemplateService _emailTemplateService;
@@ -28,7 +28,7 @@ namespace Application.Services
             IUnitOfWork unitOfWork,                   
             IMapper mapper,
             IValidator<CreateUserDto> createValidator,
-            IValidator<UpdateUserDto> updateValidator,
+            //IValidator<UpdateUserDto> updateValidator,
             IAppFileService fileService,
             IEmailService emailService,                    
     IEmailTemplateService emailTemplateService)
@@ -36,7 +36,7 @@ namespace Application.Services
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _createValidator = createValidator;
-            _updateValidator = updateValidator;
+            //_updateValidator = updateValidator;
             _fileService = fileService;
             _emailService = emailService;
             _emailTemplateService = emailTemplateService;
@@ -47,12 +47,17 @@ namespace Application.Services
             return await _unitOfWork.Users.GetAllActiveUsersDtoAsync();
         }
 
-        public async Task<UserListDto?> GetUserByIdAsync(int id)
+        public IQueryable<UserListDto> GetUsersQueryable()
+        {
+            return _unitOfWork.Users.GetUsersQueryable();
+        }
+
+        public async Task<UpdateUserDto?> GetUserByIdAsync(int id)
         {
             var user = await _unitOfWork.Users.GetByIdAsync(id);
             if (user == null || user.Status == EntityStatus.Deleted)
                 throw new NotFoundException($"ID-si {id} olan istifadəçi sistemdə tapılmadı!");
-            return _mapper.Map<UserListDto>(user);
+            return _mapper.Map<UpdateUserDto>(user);
         }
 
         public async Task CreateUserAsync(CreateUserDto dto, int currentUserId)
@@ -110,7 +115,7 @@ namespace Application.Services
 
         public async Task UpdateUserAsync(UpdateUserDto dto, int currentUserId)
         {
-            await _updateValidator.ValidateAndThrowAsync(dto);
+            //await _updateValidator.ValidateAndThrowAsync(dto);
 
             var user = await _unitOfWork.Users.GetByIdAsync(dto.UserId);
             if (user == null || user.Status == EntityStatus.Deleted)

@@ -1,4 +1,5 @@
-﻿using Application.Services;
+﻿using Application.DTOs.User;
+using Application.Services;
 using Application.Services.Interfaces;
 using Domain.Entities;
 using Domain.Models.View;
@@ -13,11 +14,13 @@ namespace tapsiriq1.Controllers.Odata
     {
         private readonly IStudentService _studentService;
         private readonly IProductService _productService;
+        private readonly IUserService _userService;
 
-        public OdataController(IStudentService studentService, IProductService productService)
+        public OdataController(IStudentService studentService, IProductService productService  , IUserService userService)
         {
             _studentService = studentService;
             _productService = productService;
+            _userService = userService;
         }
 
         // EDM modeldə builder.Action("GetStudentExamReports") olaraq təyin etdiyimiz üçün URL avtomatik /odata/GetStudentExamReports olur
@@ -34,6 +37,16 @@ namespace tapsiriq1.Controllers.Odata
         public IActionResult GetProductWithCategory()
         {
             IQueryable<ProductWithCategoryView> query = _productService.GetProductWithCategoryQueryable();
+            return Ok(query);
+        }
+
+        [HttpGet("GetUsers")]
+        [EnableQuery]
+        public IActionResult GetUsers()
+        {
+            IQueryable<UserListDto> query =
+                _userService.GetUsersQueryable();
+
             return Ok(query);
         }
     }

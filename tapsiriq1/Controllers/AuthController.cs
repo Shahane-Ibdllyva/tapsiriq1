@@ -7,7 +7,7 @@ using Application.Services.Interfaces;
 namespace tapsiriq1.Controllers
 {
     [Route("api/[controller]")]
-    //[ApiController]
+    [ApiController]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;

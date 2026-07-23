@@ -8,7 +8,8 @@ namespace Application.Services.Interfaces
     public interface IDepartmentService
     {
         Task<IEnumerable<DepartmentListDto>> GetAllDepartmentsAsync();
-        Task<Department?> GetDepartmentByIdAsync(int id);
+     Task<DepartmentListDto> GetDepartmentByIdAsync(int id);
+
         Task CreateDepartmentAsync(CreateDepartmentDto dto);
         Task UpdateDepartmentAsync(UpdateDepartmentDto dto);
         Task DeleteDepartmentAsync(int id);

@@ -38,10 +38,10 @@ namespace Infrastructure.Services
             var isDuplicate = _unitOfWork.AppFiles.GetAll()
                 .Any(f => f.OriginalName == file.FileName && f.Size == file.Length);
 
-            if (isDuplicate)
-            {
-                throw new DuplicateNotificationException($"Əsas bildiriş: '{file.FileName}' faylı duplikatdır! Sistemdə artıq mövcuddur.");
-            }
+            //if (isDuplicate)
+            //{
+            //    throw new DuplicateNotificationException($"Əsas bildiriş: '{file.FileName}' faylı duplikatdır! Sistemdə artıq mövcuddur.");
+            //}
 
             // 3. Faylı byte[]-a çevir
             using var memoryStream = new MemoryStream();

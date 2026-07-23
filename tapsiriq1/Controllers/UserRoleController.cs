@@ -16,6 +16,13 @@ namespace tapsiriq1.Controllers
             _userRoleService = userRoleService;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var result = await _userRoleService.GetAllUserRolesAsync();
+            return Ok(result);
+        }
+
         [HttpGet("user/{userId}")]
         public async Task<IActionResult> GetRolesByUserId(int userId)
         {
@@ -43,6 +50,14 @@ namespace tapsiriq1.Controllers
         {
             await _userRoleService.RemoveRoleFromUserAsync(id);
             return NoContent();
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var result = await _userRoleService.GetUserRoleByIdAsync(id);
+
+            return Ok(result);
         }
     }
 }

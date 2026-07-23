@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using Application.DTOs.AppFile;
+using FluentValidation;
 
 namespace Application.DTOs.User
 {
@@ -28,6 +29,12 @@ namespace Application.DTOs.User
 
             RuleFor(x => x.DepartmentId)
                 .GreaterThan(0).WithMessage("İstifadəçinin aid olacağı şöbə mütləq seçilməlidir!");
+
+            When(x => x.ProfilePicture != null, () =>
+            {
+                RuleFor(x => x.ProfilePicture!)
+                    .SetValidator(new CoreFileValidator());
+            });
         }
     }
 }

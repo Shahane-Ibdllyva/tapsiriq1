@@ -54,7 +54,7 @@ namespace Application.Services
 
         public async Task<UpdateUserDto?> GetUserByIdAsync(int id)
         {
-            var user = await _unitOfWork.Users.GetByIdAsync(id);
+            var user = await _unitOfWork.Users.GetUserWithFileAsync(id);
             if (user == null || user.Status == EntityStatus.Deleted)
                 throw new NotFoundException($"ID-si {id} olan istifadəçi sistemdə tapılmadı!");
             return _mapper.Map<UpdateUserDto>(user);

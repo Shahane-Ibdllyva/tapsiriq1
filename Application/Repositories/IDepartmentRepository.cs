@@ -9,7 +9,7 @@ namespace Application.Repositories
     {
         Task<bool> ExistsAsync(int DepartmentId);
         Task<IEnumerable<DepartmentListDto>> GetActiveDepartmentsDtoAsync();
-        Task<Department?> GetDepartmentWithDetailsAsync(int id);
+        Task<DepartmentListDto?> GetDepartmentByIdDtoAsync(int id);
         Task<bool> CheckDuplicateAsync(int organizationId, string name);
         Task<bool> CheckDuplicateForUpdateAsync(int organizationId, string name, int excludeId);
         Task<bool> CheckDepartmentExistsAsync(int? departmentId);

@@ -18,6 +18,17 @@ namespace Infrastructure.Repositories
             
         }
 
+        public async Task<User?> GetUserWithFileAsync(int id)
+        {
+            return await _context.Users
+                .Include(x => x.AppFile)
+                .Include(x => x.Department)
+                .Include(x => x.Organization)
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == id &&
+                    x.Status != EntityStatus.Deleted);
+        }
+
         public async Task<User?> GetByEmailAsync(string email)
         {
             return await _context.Users

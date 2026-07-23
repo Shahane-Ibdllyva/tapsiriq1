@@ -52,7 +52,7 @@ namespace tapsiriq1.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "SuperAdmin")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             await _departmentService.DeleteDepartmentAsync(id);

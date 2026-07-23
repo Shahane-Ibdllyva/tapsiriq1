@@ -23,17 +23,27 @@ namespace Infrastructure.Repositories
                 {
                     DepartmentId = d.DepartmentId,
                     DepartmentName = d.DepartmentName,
-                    OrganizationId = d.OrganizationId
+                    OrganizationId = d.OrganizationId,
+                    OrganizationName = d.Organization.OrganizationName
+
                 })
                 .ToListAsync();
         }
 
-        public async Task<Department?> GetDepartmentWithDetailsAsync(int id)
+        public async Task<DepartmentListDto?> GetDepartmentByIdDtoAsync(int id)
         {
             return await _context.Departments
-                .Include(d => d.Organization)
-                .Include(d => d.Users)
-                .FirstOrDefaultAsync(d => d.DepartmentId == id);
+                .Where(x =>
+                    x.DepartmentId == id &&
+                    x.Status != EntityStatus.Deleted)
+                .Select(x => new DepartmentListDto
+                {
+                    DepartmentId = x.DepartmentId,
+                    DepartmentName = x.DepartmentName,
+                    OrganizationId = x.OrganizationId,
+                    OrganizationName = x.Organization.OrganizationName
+                })
+                .FirstOrDefaultAsync();
         }
 
         public async Task<bool> CheckDuplicateAsync(int organizationId, string name)
@@ -53,7 +63,7 @@ namespace Infrastructure.Repositories
             return await _context.Departments
                 .AnyAsync(d => d.OrganizationId == organizationId
                                && d.DepartmentName.Trim().ToLower() == cleanedName
-                               && d.DepartmentId == departmentId
+                               && d.DepartmentId != departmentId
                                && d.Status != EntityStatus.Deleted);
         }
 

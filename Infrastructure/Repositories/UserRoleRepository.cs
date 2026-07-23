@@ -36,13 +36,44 @@ namespace Infrastructure.Repositories
                 {
                     UserRoleId = ur.UserRoleId,
                     UserId = ur.UserId,
+                    Username = ur.User.Username,
+                    FullName = ur.User.FirstName + " " + ur.User.LastName,
                     RoleId = ur.RoleId,
                     RoleName = ur.Role.Name
                 })
                 .ToListAsync();
         }
 
-       
+
+        public async Task<UserRole?> GetUserRoleWithDetailsAsync(int id)
+        {
+            return await _context.UserRoles
+                .Include(x => x.User)
+                .Include(x => x.Role)
+                .FirstOrDefaultAsync(x =>
+                    x.UserRoleId == id &&
+                    x.Status != EntityStatus.Deleted);
+        }
+
+        public async Task<IEnumerable<UserRoleListDto>> GetAllUserRolesDtoAsync()
+        {
+            return await _context.UserRoles
+                .Include(x => x.User)
+                .Include(x => x.Role)
+                .Where(x => x.Status == EntityStatus.Active)
+                .Select(x => new UserRoleListDto
+                {
+                    UserRoleId = x.UserRoleId,
+                    UserId = x.UserId,
+                    Username = x.User.Username,
+                    FullName = x.User.FirstName + " " + x.User.LastName,
+                    RoleId = x.RoleId,
+                    RoleName = x.Role.Name
+                })
+                .ToListAsync();
+        }
+
+
         public async Task<UserRole?> GetByUserIdAndRoleIdAsync(int userId, int roleId)
         {
             return await _context.UserRoles

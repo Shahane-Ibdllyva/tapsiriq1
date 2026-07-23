@@ -10,7 +10,7 @@ namespace Application.Repositories
         Task<User?> GetByEmailAsync(string email);
         Task<bool> CheckActiveUserExistsAsync(int userId);
 
-       
+        Task<User?> GetUserWithFileAsync(int id);
         Task<IEnumerable<UserListDto>> GetAllActiveUsersDtoAsync();
         IQueryable<UserListDto> GetUsersQueryable();
         Task<bool> CheckEmailExistsAsync(string email);

@@ -21,12 +21,12 @@ namespace Application.DTOs.AppFile
     }
 
     // Memarlığa və image_71109a.png şəklinə tam uyğun olaraq: Form-data üzərindən şəkil yükləmək üçün DTO
-    public class UploadProfilePictureDto
+    public class UploadFileDto
     {
         public IFormFile File { get; set; } = null!;
     }
 
-    public class UpdateProfilePictureDto
+    public class UpdateFileDto
     {
         public IFormFile? File { get; set; }
     }

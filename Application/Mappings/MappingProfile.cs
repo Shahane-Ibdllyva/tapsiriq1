@@ -20,19 +20,11 @@ namespace Application.Mappings
     {
         public MappingProfile()
         {
-           
-            CreateMap<Role, RoleListDto>();
-            CreateMap<CreateRoleDto, Role>();
-            CreateMap<UpdateRoleDto, Role>();
-
-          
             CreateMap<CreateDepartmentDto, Department>();
-
-            
             CreateMap<UpdateDepartmentDto, Department>();
-
             // Əgər ehtiyac olarsa deyə Department -> DepartmentListDto (Tərsini də aktiv edə bilərsən)
             CreateMap<Department, DepartmentListDto>();
+
             CreateMap<Exam, ExamDto>(); 
             CreateMap<CreateExamDto, Exam>();
             // ExamProfile.cs
@@ -42,12 +34,26 @@ namespace Application.Mappings
                     !(srcMember is int intVal && intVal == 0) &&
                     !(srcMember is DateTime dateVal && dateVal == default)
                 ));
+
             CreateMap<CreateOrganizationDto, Organization>();
             CreateMap<UpdateOrganizationDto, Organization>();
             CreateMap<Organization, OrganizationDto>();
+
             CreateMap<CreateRoleDto, Role>();
             CreateMap<UpdateRoleDto, Role>();
             CreateMap<Role, RoleListDto>();
+
+            CreateMap<UserRole, UserRoleListDto>()
+    .ForMember(dest => dest.RoleName,
+        opt => opt.MapFrom(src => src.Role.Name))
+    .ForMember(dest => dest.Username,
+        opt => opt.MapFrom(src => src.User.Username))
+    .ForMember(dest => dest.FullName,
+        opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName));
+            CreateMap<CreateUserRoleDto, UserRole>();
+            CreateMap<UpdateUserRoleDto, UserRole>();
+            CreateMap<UserRole, UpdateUserRoleDto>();
+
             CreateMap<AppFile, AppFileDto>().ReverseMap();
             CreateMap<AppFileUploadDto, AppFile>();
             // --- Student Mappings ---
@@ -88,7 +94,15 @@ namespace Application.Mappings
 
             CreateMap<UpdateUserDto, User>()
                 .ForMember(dest => dest.AppFile, opt => opt.Ignore()); // Şəkil əməliyyatı servisdə olacaq
-            CreateMap<User, UpdateUserDto>();
+            CreateMap<User, UpdateUserDto>()
+        .ForMember(
+            dest => dest.FileName,
+            opt => opt.MapFrom(src =>
+                src.AppFile != null
+                    ? src.AppFile.OriginalName
+                    : null
+            )
+        );
 
             // User-dən UserListDto-ya keçəndə şəklin ID-sini təhlükəsiz şəkildə mənimsədirik
             CreateMap<User, UserListDto>()

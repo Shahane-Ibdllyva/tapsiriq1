@@ -32,12 +32,16 @@ namespace Application.Services
             return await _unitOfWork.Departments.GetActiveDepartmentsDtoAsync();
         }
 
-        public async Task<Department?> GetDepartmentByIdAsync(int id)
+        public async Task<DepartmentListDto> GetDepartmentByIdAsync(int id)
         {
-            var department = await _unitOfWork.Departments.GetDepartmentWithDetailsAsync(id);
+            var department =
+                await _unitOfWork.Departments.GetDepartmentByIdDtoAsync(id);
 
-            if (department == null || department.Status == EntityStatus.Deleted)
-                throw new NotFoundException($"ID-si {id} olan şöbə sistemdə tapılmadı!");
+            if (department == null)
+            {
+                throw new NotFoundException(
+                    $"ID-si {id} olan şöbə tapılmadı!");
+            }
 
             return department;
         }

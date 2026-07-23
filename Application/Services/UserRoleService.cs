@@ -39,6 +39,20 @@ namespace Application.Services
             return await _unitOfWork.UserRoles.GetUserRolesDtoByUserIdAsync(userId);
         }
 
+        public async Task<UpdateUserRoleDto> GetUserRoleByIdAsync(int id)
+        {
+            var userRole = await _unitOfWork.UserRoles.GetUserRoleWithDetailsAsync(id);
+
+            if (userRole == null)
+                throw new NotFoundException($"ID-si {id} olan UserRole tapılmadı!");
+
+            return _mapper.Map<UpdateUserRoleDto>(userRole);
+        }
+
+        public async Task<IEnumerable<UserRoleListDto>> GetAllUserRolesAsync()
+        {
+            return await _unitOfWork.UserRoles.GetAllUserRolesDtoAsync();
+        }
         public async Task AssignRoleToUserAsync(CreateUserRoleDto dto)
         {
             await _createValidator.ValidateAndThrowAsync(dto);

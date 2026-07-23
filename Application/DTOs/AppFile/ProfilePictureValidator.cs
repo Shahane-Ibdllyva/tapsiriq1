@@ -10,10 +10,10 @@ namespace Application.DTOs.AppFile
     {
         public CoreFileValidator()
         {
-            
+
             RuleFor(file => file)
-                .NotNull().WithMessage("Yüklənilən şəkil boş ola bilməz.")
-                .NotEmpty().WithMessage("Yüklənilən şəkil boş ola bilməz.");
+                .NotNull().WithMessage("Yüklənilən fayl boş ola bilməz.");
+               
 
            
             RuleFor(file => file.Length)
@@ -38,7 +38,7 @@ namespace Application.DTOs.AppFile
     }
 
    
-    public class UploadProfilePictureDtoValidator : AbstractValidator<UploadProfilePictureDto>
+    public class UploadProfilePictureDtoValidator : AbstractValidator<UploadFileDto>
     {
         public UploadProfilePictureDtoValidator()
         {
@@ -48,7 +48,7 @@ namespace Application.DTOs.AppFile
         }
     }
 
-    public class UpdateProfilePictureDtoValidator : AbstractValidator<UpdateProfilePictureDto>
+    public class UpdateProfilePictureDtoValidator : AbstractValidator<UpdateFileDto>
     {
         public UpdateProfilePictureDtoValidator()
         {

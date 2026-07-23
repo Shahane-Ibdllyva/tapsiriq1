@@ -25,6 +25,7 @@ namespace Infrastructure.Repositories
         public async Task<IEnumerable<Organization>> GetOrganizationsWithDepartmentsAsync()
         {
             return await _context.Organizations
+                .Where(o => o.Status == EntityStatus.Active)
                 .Include(o => o.Departments)
                 .ToListAsync();
         }

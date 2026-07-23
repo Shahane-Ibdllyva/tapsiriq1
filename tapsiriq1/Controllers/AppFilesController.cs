@@ -1,5 +1,5 @@
 ﻿using Application.DTOs.AppFile;
-using Application.Interfaces;        // <-- IUnitOfWork üçün
+using Application.Interfaces;      
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +15,7 @@ namespace tapsiriq1.WebAPI.Controllers
     public class AppFilesController : ControllerBase
     {
         private readonly IAppFileService _fileService;
-        private readonly IUnitOfWork _unitOfWork; // <-- Controller-ə əlavə olundu
+        private readonly IUnitOfWork _unitOfWork; 
 
         public AppFilesController(IAppFileService fileService, IUnitOfWork unitOfWork)
         {
@@ -25,7 +25,7 @@ namespace tapsiriq1.WebAPI.Controllers
 
         [HttpPost("upload")]
         [Consumes("multipart/form-data")]
-        public async Task<IActionResult> Upload([FromForm] UploadProfilePictureDto dto)
+        public async Task<IActionResult> Upload([FromForm] UploadFileDto dto)
         {
             var userIdClaim = User.FindFirst("userId")?.Value;
             int currentUserId = userIdClaim != null ? int.Parse(userIdClaim) : 1;
@@ -54,7 +54,7 @@ namespace tapsiriq1.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetFile(Guid id)
         {
@@ -64,7 +64,7 @@ namespace tapsiriq1.WebAPI.Controllers
                 return NotFound(new { message = "Fayl tapılmadı." });
             }
 
-            return File(appFile.Content, appFile.ContentType, appFile.OriginalName);
+            return File(appFile.Content, appFile.ContentType, appFile.OriginalName, enableRangeProcessing: true);
         }
 
         [HttpDelete("{id:guid}")]

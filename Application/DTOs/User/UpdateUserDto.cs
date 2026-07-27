@@ -12,7 +12,8 @@ namespace Application.DTOs.User
         public int DepartmentId { get; set; }
         public int OrganizationId { get; set; }
         public IFormFile? ProfilePicture { get; set; }
-        public Guid? ImageId { get; set; }   // <-- əlavə et
+        public Guid? ImageId { get; set; }  
         public string? FileName { get; set; }
+        public bool RemoveCurrentFile { get; set; } = false;
     }
 }

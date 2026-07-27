@@ -25,7 +25,12 @@ namespace Application.Mappings
             // Əgər ehtiyac olarsa deyə Department -> DepartmentListDto (Tərsini də aktiv edə bilərsən)
             CreateMap<Department, DepartmentListDto>();
 
-            CreateMap<Exam, ExamDto>(); 
+            CreateMap<Exam, ExamDto>()
+                .ForMember(x => x.StudentFullName,
+    o => o.MapFrom(s => s.Student.StudentName + " " + s.Student.StudentSurname))
+
+.ForMember(x => x.SubjectName,
+    o => o.MapFrom(s => s.Subject.SubjectName)); ; 
             CreateMap<CreateExamDto, Exam>();
             // ExamProfile.cs
             CreateMap<UpdateExamDto, Exam>()
@@ -58,25 +63,19 @@ namespace Application.Mappings
             CreateMap<AppFileUploadDto, AppFile>();
             // --- Student Mappings ---
 
-            // 1. CreateStudentDto -> Student
-            CreateMap<CreateStudentDto, Student>()
-                .ForMember(dest => dest.StudentName, opt => opt.MapFrom(src => src.FirstName))
-                .ForMember(dest => dest.StudentSurname, opt => opt.MapFrom(src => src.LastName));
+            CreateMap<CreateStudentDto, Student>();
 
-            // 2. UpdateStudentDto -> Student
-            CreateMap<UpdateStudentDto, Student>()
-                .ForMember(dest => dest.StudentName, opt => opt.MapFrom(src => src.FirstName))
-                .ForMember(dest => dest.StudentSurname, opt => opt.MapFrom(src => src.LastName));
+            CreateMap<UpdateStudentDto, Student>();
 
-            // 3. Student -> StudentDto
-            CreateMap<Student, StudentDto>()
-                .ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.StudentName))
-                .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.StudentSurname));
+            CreateMap<Student, StudentDto>();
+
+
             // --- Subject Mappings ---
             CreateMap<CreateSubjectDto, Subject>();
             CreateMap<UpdateSubjectDto, Subject>();
             CreateMap<Subject, SubjectDto>();
-            CreateMap<UpdateSubjectDto, SubjectDto>();
+  
+
             CreateMap<Category, CategoryDto>();
             CreateMap<CreateCategoryDto, Category>();
             CreateMap<CreateCategoryWithProductsDto, Category>();
@@ -91,9 +90,11 @@ namespace Application.Mappings
             CreateMap<CreateUserDto, User>()
                 .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
                 .ForMember(dest => dest.AppFile, opt => opt.Ignore()); // Şəkil əməliyyatı servisdə olacaq
-
             CreateMap<UpdateUserDto, User>()
-                .ForMember(dest => dest.AppFile, opt => opt.Ignore()); // Şəkil əməliyyatı servisdə olacaq
+    .ForMember(dest => dest.AppFile, opt => opt.Ignore())
+    .ForMember(dest => dest.ImageId, opt => opt.Ignore())
+    .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
+    .ForMember(dest => dest.UserRoles, opt => opt.Ignore());
             CreateMap<User, UpdateUserDto>()
         .ForMember(
             dest => dest.FileName,

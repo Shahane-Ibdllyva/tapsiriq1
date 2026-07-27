@@ -7,17 +7,17 @@ namespace Application.Validators.Student
     {
         public CreateStudentDtoValidator()
         {
-            RuleFor(x => x.FirstName)
+            RuleFor(x => x.StudentName)
                 .NotEmpty().WithMessage("Tələbənin adı mütləq daxil edilməlidir.")
                 .MaximumLength(50).WithMessage("Tələbənin adı 50 simvoldan çox ola bilməz.");
 
-            RuleFor(x => x.LastName)
+            RuleFor(x => x.StudentSurname)
                 .NotEmpty().WithMessage("Tələbənin soyadı mütləq daxil edilməlidir.")
                 .MaximumLength(50).WithMessage("Tələbənin soyadı 50 simvoldan çox ola bilməz.");
 
             RuleFor(x => x.ClassNumber)
-                .InclusiveBetween(1, 12).When(x => x.ClassNumber.HasValue)
-                .WithMessage("Sinif nömrəsi 1 ilə 12 arasında olmalıdır.");
+    .InclusiveBetween(1, 12)
+    .WithMessage("Sinif nömrəsi 1 ilə 12 arasında olmalıdır.");
         }
     }
 
@@ -25,17 +25,17 @@ namespace Application.Validators.Student
     {
         public UpdateStudentDtoValidator()
         {
-            RuleFor(x => x.FirstName)
+            RuleFor(x => x.StudentName)
                 .NotEmpty().WithMessage("Tələbənin adı mütləq daxil edilməlidir.")
                 .MaximumLength(50).WithMessage("Tələbənin adı 50 simvoldan çox ola bilməz.");
 
-            RuleFor(x => x.LastName)
+            RuleFor(x => x.StudentSurname)
                 .NotEmpty().WithMessage("Tələbənin soyadı mütləq daxil edilməlidir.")
                 .MaximumLength(50).WithMessage("Tələbənin soyadı 50 simvoldan çox ola bilməz.");
 
             RuleFor(x => x.ClassNumber)
-                .InclusiveBetween(1, 12).When(x => x.ClassNumber.HasValue)
-                .WithMessage("Sinif nömrəsi 1 ilə 12 arasında olmalıdır.");
+     .InclusiveBetween(1, 12)
+     .WithMessage("Sinif nömrəsi 1 ilə 12 arasında olmalıdır.");
         }
     }
 }

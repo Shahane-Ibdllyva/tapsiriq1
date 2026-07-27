@@ -26,14 +26,18 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
 
             return await _context.Subjects
-                .Where(s => !passedSubjectIds.Contains(s.SubjectId))
-                .ToListAsync();
+     .Where(s =>
+         s.Status != EntityStatus.Deleted &&
+         !passedSubjectIds.Contains(s.SubjectId))
+     .ToListAsync();
         }
 
         
         public async Task<IEnumerable<Subject>> GetAllSubjectsListAsync()
         {
-            return await _context.Subjects.ToListAsync();
+            return await _context.Subjects
+     .Where(x => x.Status != EntityStatus.Deleted)
+     .ToListAsync();
         }
         public async Task<bool> ExistsAsync(int id)
         {

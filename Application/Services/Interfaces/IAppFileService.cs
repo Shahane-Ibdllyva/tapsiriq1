@@ -17,5 +17,6 @@ namespace Application.Services
        
        
         Task DeleteFileAsync(Guid fileId, int currentUserId);
+        Task HardDeleteFileAsync(Guid fileId);
     }
 }

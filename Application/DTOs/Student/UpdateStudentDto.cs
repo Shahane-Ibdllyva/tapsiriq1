@@ -1,9 +1,10 @@
-﻿namespace Application.DTOs.Student
+﻿public class UpdateStudentDto
 {
-    public class UpdateStudentDto
-    {
-        public string FirstName { get; set; } = null!;
-        public string LastName { get; set; } = null!;
-        public int? ClassNumber { get; set; }
-    }
+    public int StudentId { get; set; }
+
+    public string StudentName { get; set; } = null!;
+
+    public string StudentSurname { get; set; } = null!;
+
+    public int ClassNumber { get; set; }
 }

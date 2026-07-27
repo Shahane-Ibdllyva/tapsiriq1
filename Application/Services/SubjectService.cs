@@ -56,6 +56,7 @@ namespace Application.Services
 
             var subject = _mapper.Map<Subject>(dto);
             subject.Status = EntityStatus.Active;
+            subject.InsertDate = DateTime.UtcNow;
 
             await _unitOfWork.BeginTransactionAsync();
             try
@@ -81,6 +82,7 @@ namespace Application.Services
 
             _mapper.Map(dto, subject);
             subject.UpdateDate = DateTime.UtcNow;
+ 
 
             await _unitOfWork.BeginTransactionAsync();
             try

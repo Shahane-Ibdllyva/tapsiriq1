@@ -115,38 +115,78 @@ namespace Application.Services
 
         public async Task UpdateUserAsync(UpdateUserDto dto, int currentUserId)
         {
-            //await _updateValidator.ValidateAndThrowAsync(dto);
+            var user = await _unitOfWork.Users.GetUserWithFileAsync(dto.UserId);
 
-            var user = await _unitOfWork.Users.GetByIdAsync(dto.UserId);
             if (user == null || user.Status == EntityStatus.Deleted)
                 throw new NotFoundException($"ID-si {dto.UserId} olan istifadəçi sistemdə tapılmadı!");
 
-          
-            var departmentExists = await _unitOfWork.Departments.CheckDepartmentExistsAsync(dto.DepartmentId);
+            var departmentExists = await _unitOfWork.Departments
+                .CheckDepartmentExistsAsync(dto.DepartmentId);
+
             if (!departmentExists)
                 throw new NotFoundException($"Daxil edilən Şöbə (ID: {dto.DepartmentId}) tapılmadı!");
 
-            var emailExists = await _unitOfWork.Users.CheckEmailExistsForUpdateAsync(dto.Email, dto.UserId);
+            var emailExists = await _unitOfWork.Users
+                .CheckEmailExistsForUpdateAsync(dto.Email, dto.UserId);
+
             if (emailExists)
                 throw new ConflictException("Bu e-poçt ünvanı başqa bir istifadəçi tərəfindən istifadə edilir!");
 
+            // Köhnə faylı yadda saxla
+            var oldImageId = user.ImageId;
+            var oldAppFile = user.AppFile;
+
+            // Digər sahələri yenilə
             _mapper.Map(dto, user);
+
+            // Mapper fayl əlaqəsini pozmasın
+            user.ImageId = oldImageId;
+            user.AppFile = oldAppFile;
+
             user.UpdateDate = DateTime.UtcNow;
+            user.UpdateByUserId = currentUserId;
 
             await _unitOfWork.BeginTransactionAsync();
+
             try
             {
+                // İstifadəçi mövcud faylı silmək istəyibsə
+                if (dto.RemoveCurrentFile && user.ImageId.HasValue)
+                {
+                    await _fileService.HardDeleteFileAsync(user.ImageId.Value);
+
+                    user.ImageId = null;
+                    user.AppFile = null;
+
+                    oldImageId = null;
+                    oldAppFile = null;
+                }
+
+                // Yeni fayl seçilibsə
                 if (dto.ProfilePicture != null)
                 {
-                    if (user.ImageId.HasValue)
+                    // Əgər hələ köhnə fayl qalırsa onu sil
+                    if (oldImageId.HasValue)
                     {
-                        await _fileService.DeleteFileAsync(user.ImageId.Value, currentUserId);
+                        await _fileService.HardDeleteFileAsync(oldImageId.Value);
+
+                        user.ImageId = null;
+                        user.AppFile = null;
                     }
-                    user.AppFile = await _fileService.ProcessAndCreateAsync(dto.ProfilePicture, currentUserId);
+
+                    // Yeni faylı yarat
+                    var newFile = await _fileService.ProcessAndCreateAsync(
+                        dto.ProfilePicture,
+                        currentUserId);
+
+                    user.AppFile = newFile;
+                    user.ImageId = newFile.Id;
                 }
 
                 _unitOfWork.Users.Update(user);
+
                 await _unitOfWork.SaveChangesAsync();
+
                 await _unitOfWork.CommitTransactionAsync();
             }
             catch

@@ -87,5 +87,15 @@ namespace Infrastructure.Services
             // Yenilə, amma SaveChanges-i xarici tərəf çağıracaq
             _unitOfWork.AppFiles.Update(file);
         }
+
+        public async Task HardDeleteFileAsync(Guid fileId)
+        {
+            var file = await _unitOfWork.AppFiles.GetByIdAsync(fileId);
+
+            if (file == null)
+                throw new NotFoundException("Fayl tapılmadı.");
+
+            _unitOfWork.AppFiles.Delete(file);
+        }
     }
 }

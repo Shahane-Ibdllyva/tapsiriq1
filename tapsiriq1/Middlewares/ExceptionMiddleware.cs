@@ -33,24 +33,35 @@ namespace tapsiriq1.Middlewares
         {
             context.Response.ContentType = "application/json";
 
-            // 1. FLUENT VALIDATION XƏTALARI ÜÇÜN XÜSUSİ HANDELLEME (SİZİN GÖNDƏRDİYİNİZ KOD)
+            // 1. FLUENT VALIDATION XƏTALARI ÜÇÜN XÜSUSİ HANDELLEME
             if (exception is ValidationException validationEx)
             {
-                context.Response.StatusCode = (int)HttpStatusCode.BadRequest; // 400
-                var errors = validationEx.Errors.Select(e => new { e.PropertyName, e.ErrorMessage });
-                await context.Response.WriteAsJsonAsync(new { Errors = errors });
-                return; // Buradan çıx, digər kod işləməsin
-            }
+                context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
 
+                var errors = validationEx.Errors.Select(e => new
+                {
+                    e.PropertyName,
+                    e.ErrorMessage
+                });
+
+                await context.Response.WriteAsync(new ErrorDetails
+                {
+                    StatusCode = 400,
+                    Message = "Validation failed.",
+                    Errors = errors
+                }.ToString());
+
+                return;
+            }
             // 2. QALAN CUSTOM EXCEPTIONLAR ÜÇÜN STANDART İDARƏETMƏ
             var statusCode = (int)HttpStatusCode.InternalServerError;
             var message = "Server daxilində gözlənilməz xəta baş verdi.";
 
             switch (exception)
             {
-                case BadRequestException:
-                    statusCode = (int)HttpStatusCode.BadRequest; // 400
-                    message = exception.Message;
+                case BadRequestException badRequest:
+                    statusCode = (int)HttpStatusCode.BadRequest;
+                    message = badRequest.Message;
                     break;
 
                 case UnauthorizedException:
@@ -68,19 +79,38 @@ namespace tapsiriq1.Middlewares
                     message = exception.Message;
                     break;
 
+                case LockoutException lockoutEx:
+
+                    context.Response.StatusCode =
+                        (int)HttpStatusCode.BadRequest;
+
+
+                    await context.Response.WriteAsync(
+                        new ErrorDetails
+                        {
+                            StatusCode = 400,
+                            Message = lockoutEx.Message,
+                            FailedAttempts = lockoutEx.FailedAttempts,
+                            LockoutEndDate = lockoutEx.LockoutEndDate,
+                            Errors = null
+                        }.ToString()
+                    );
+
+                    return;
+
                 default:
                     // Sistemsəl xətalar (NullReference və s.)
                     message = exception.Message;
                     break;
             }
-
             context.Response.StatusCode = statusCode;
 
-            // Köhnə formatda cavab göndərilir (sizin ErrorDetails class-ınızla)
             await context.Response.WriteAsync(new ErrorDetails
             {
                 StatusCode = statusCode,
-                Message = message
+                Message = message,
+                Errors = null,
+                LockoutEndDate = (exception as BadRequestException)?.LockoutEndDate
             }.ToString());
         }
     }

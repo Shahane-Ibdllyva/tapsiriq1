@@ -44,5 +44,6 @@ namespace Application.Repositories
         /// İstifadəçinin bloklanma vəziyyətini yoxlayır.
         /// </summary>
         Task<bool> IsUserLockedOutAsync(int userId);
+        Task<User?> GetUserWithLockoutInfoAsync(int userId);
     }
 }

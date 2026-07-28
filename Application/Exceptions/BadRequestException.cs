@@ -1,11 +1,12 @@
-﻿using System;
-
-namespace Application.Exceptions
+﻿public class BadRequestException : Exception
 {
-    public class BadRequestException : Exception
+    public DateTime? LockoutEndDate { get; }
+
+    public BadRequestException(
+        string message,
+        DateTime? lockoutEndDate = null)
+        : base(message)
     {
-        public BadRequestException(string message) : base(message)
-        {
-        }
+        LockoutEndDate = lockoutEndDate;
     }
 }

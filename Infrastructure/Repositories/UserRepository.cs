@@ -109,12 +109,13 @@ namespace Infrastructure.Repositories
         public async Task IncrementFailedAttemptCountAsync(int userId)
         {
             var user = await GetByIdAsync(userId);
+
             if (user != null)
             {
                 user.FailedPasswordAttemptCount++;
                 user.UpdateDate = DateTime.UtcNow;
+
                 Update(user);
-                await SaveChangesAsync();
             }
         }
 
@@ -124,13 +125,14 @@ namespace Infrastructure.Repositories
         public async Task ResetFailedAttemptCountAsync(int userId)
         {
             var user = await GetByIdAsync(userId);
+
             if (user != null)
             {
                 user.FailedPasswordAttemptCount = 0;
                 user.LockoutEndDate = null;
                 user.UpdateDate = DateTime.UtcNow;
+
                 Update(user);
-                await SaveChangesAsync();
             }
         }
 
@@ -140,12 +142,13 @@ namespace Infrastructure.Repositories
         public async Task LockUserAsync(int userId, TimeSpan duration)
         {
             var user = await GetByIdAsync(userId);
+
             if (user != null)
             {
                 user.LockoutEndDate = DateTime.UtcNow.Add(duration);
                 user.UpdateDate = DateTime.UtcNow;
+
                 Update(user);
-                await SaveChangesAsync();
             }
         }
 
@@ -160,7 +163,7 @@ namespace Infrastructure.Repositories
                 user.LockoutEndDate = null;
                 user.UpdateDate = DateTime.UtcNow;
                 Update(user);
-                await SaveChangesAsync();
+               
             }
         }
 
@@ -170,13 +173,14 @@ namespace Infrastructure.Repositories
         public async Task ChangePasswordAsync(int userId, string newPasswordHash)
         {
             var user = await GetByIdAsync(userId);
+
             if (user != null)
             {
                 user.PasswordHash = newPasswordHash;
                 user.LastPasswordChangeDate = DateTime.UtcNow;
                 user.UpdateDate = DateTime.UtcNow;
+
                 Update(user);
-                await SaveChangesAsync();
             }
         }
 
@@ -198,7 +202,7 @@ namespace Infrastructure.Repositories
                 user.LockoutEndDate = null;
                 user.FailedPasswordAttemptCount = 0;
                 Update(user);
-                await SaveChangesAsync();
+               
             }
 
             return false;

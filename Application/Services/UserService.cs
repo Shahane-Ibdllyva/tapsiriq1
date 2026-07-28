@@ -23,12 +23,14 @@ namespace Application.Services
         private readonly IAppFileService _fileService;
         private readonly IEmailService _emailService;
         private readonly IEmailTemplateService _emailTemplateService;
+        private readonly IValidator<ChangePasswordDto> _changePasswordValidator;
 
         public UserService(
             IUnitOfWork unitOfWork,                   
             IMapper mapper,
             IValidator<CreateUserDto> createValidator,
-            //IValidator<UpdateUserDto> updateValidator,
+              //IValidator<UpdateUserDto> updateValidator,
+              IValidator<ChangePasswordDto> changePasswordValidator,
             IAppFileService fileService,
             IEmailService emailService,                    
     IEmailTemplateService emailTemplateService)
@@ -37,6 +39,7 @@ namespace Application.Services
             _mapper = mapper;
             _createValidator = createValidator;
             //_updateValidator = updateValidator;
+            _changePasswordValidator = changePasswordValidator;
             _fileService = fileService;
             _emailService = emailService;
             _emailTemplateService = emailTemplateService;
@@ -216,49 +219,82 @@ namespace Application.Services
 
         public async Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
         {
-            // 1. İstifadəçini bloklama məlumatları ilə tap (xüsusi metod)
-            var user = await _unitOfWork.Users.GetByIdAsync(userId);
+            await _changePasswordValidator.ValidateAndThrowAsync(dto);
+
+            // İstifadəçini bloklama məlumatları ilə birlikdə gətir
+            var user = await _unitOfWork.Users.GetUserWithLockoutInfoAsync(userId);
+
             if (user == null || user.Status == EntityStatus.Deleted)
                 throw new NotFoundException("İstifadəçi tapılmadı!");
 
-            // 2. Bloklama yoxlaması (repository metodu ilə)
-            var isLocked = await _unitOfWork.Users.IsUserLockedOutAsync(userId);
-            if (isLocked)
+            // İstifadəçi bloklanıbsa
+            if (await _unitOfWork.Users.IsUserLockedOutAsync(userId))
             {
-                var remainingTime = user.LockoutEndDate.Value - DateTime.UtcNow;
                 throw new BadRequestException(
-                    $"Çox sayda səhv cəhd. Zəhmət olmasa {remainingTime.Minutes} dəqiqə {remainingTime.Seconds} saniyə gözləyin."
+                    "Çox sayda səhv cəhd.",
+                    user.LockoutEndDate
                 );
             }
 
-            // 3. Köhnə şifrəni yoxla
+            // Köhnə şifrəni yoxla
             var oldPasswordHash = ComputeMD5Hash(dto.OldPassword);
+
             if (user.PasswordHash != oldPasswordHash)
             {
-                // ❌ Səhv şifrə - cəhd sayını artır (repository metodu ilə)
+                // Cəhd sayını artır
                 await _unitOfWork.Users.IncrementFailedAttemptCountAsync(userId);
 
-                // 3 səhv cəhd olarsa, 15 dəqiqə blokla
-                if (user.FailedPasswordAttemptCount + 1 >= 3) // +1 çünki hələ artırmamışıq
-                {
-                    await _unitOfWork.Users.LockUserAsync(userId, TimeSpan.FromMinutes(15));
+                // Dəyişiklikləri DB-yə yaz
+                await _unitOfWork.SaveChangesAsync();
 
-                    throw new BadRequestException(
-                        "3 dəfə səhv şifrə daxil etdiniz. Təhlükəsizlik üçün hesabınız 15 dəqiqə bloklandı."
+                // Yenilənmiş istifadəçini yenidən oxu
+                var updatedUser = await _unitOfWork.Users.GetUserWithLockoutInfoAsync(userId);
+
+                if (updatedUser == null)
+                    throw new NotFoundException("İstifadəçi tapılmadı!");
+
+                // 3-cü səhv cəhddirsə
+                if (updatedUser!.FailedPasswordAttemptCount >= 3)
+                {
+                    var lockDuration = TimeSpan.FromMinutes(15);
+
+                    await _unitOfWork.Users.LockUserAsync(
+                        userId,
+                        lockDuration);
+
+                    await _unitOfWork.SaveChangesAsync();
+
+
+                    var lockoutEndDate =
+                        DateTime.UtcNow.Add(lockDuration);
+
+
+                    throw new LockoutException(
+                        "Çox sayda səhv cəhd.",
+                        updatedUser.FailedPasswordAttemptCount,
+                        lockoutEndDate
                     );
                 }
+                var remainingAttempts = 3 - updatedUser.FailedPasswordAttemptCount;
 
                 throw new BadRequestException(
-                    $"Köhnə şifrə yanlışdır. {2 - user.FailedPasswordAttemptCount} cəhd qaldı." // 2 çünki hələ artırmamışıq
+                    $"Köhnə şifrə yanlışdır. {remainingAttempts} cəhd qaldı."
                 );
             }
 
-            //  Köhnə şifrə DOĞRUDUR - sayğacı sıfırla
+            // Köhnə şifrə düzgündür -> sayğacı sıfırla
             await _unitOfWork.Users.ResetFailedAttemptCountAsync(userId);
 
-            // 4. Yeni şifrəni hash-lə və yadda saxla
+            // Yeni şifrəni hash-lə
             var newPasswordHash = ComputeMD5Hash(dto.NewPassword);
-            await _unitOfWork.Users.ChangePasswordAsync(userId, newPasswordHash);
+
+            // Şifrəni dəyiş
+            await _unitOfWork.Users.ChangePasswordAsync(
+                userId,
+                newPasswordHash);
+
+            // Bütün dəyişiklikləri DB-yə yaz
+            await _unitOfWork.SaveChangesAsync();
         }
 
         private string ComputeMD5Hash(string password)
